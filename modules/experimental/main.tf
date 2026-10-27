@@ -1,38 +1,29 @@
 data "ibm_iam_account_settings" "iam_account_settings" {
 }
 
+data "ibm_iam_auth_token" "token_data" {
+}
+
 locals {
-  traits_path = "//${var.api_endpoint}/v1/accounts/${data.ibm_iam_account_settings.iam_account_settings.account_id}/traits"
+  traits_path = "https://${var.api_endpoint}/v1/accounts/${data.ibm_iam_account_settings.iam_account_settings.account_id}/traits"
+  headers = {
+    Account                = data.ibm_iam_account_settings.iam_account_settings.account_id
+    Authorization          = data.ibm_iam_auth_token.token_data.iam_access_token
+    Content-Type           = "application/json"
+    X-HTTP-Method-Override = "PATCH"
+  }
 }
 
-resource "restapi_object" "fs_validated" {
-  path           = local.traits_path
-  data           = "{\"fs_ready\": ${var.fs_validated}}"
-  create_method  = "PATCH"
-  create_path    = local.traits_path
-  destroy_method = "GET"
-  destroy_path   = local.traits_path
-  read_method    = "GET"
-  read_path      = local.traits_path
-  update_method  = "PATCH"
-  update_path    = local.traits_path
-  object_id      = data.ibm_iam_account_settings.iam_account_settings.account_id
-  id_attribute   = data.ibm_iam_account_settings.iam_account_settings.account_id
-  force_new      = [var.fs_validated]
+data "http" "fs_validated" {
+  url             = local.traits_path
+  method          = "POST"
+  request_body    = "{\"fs_ready\": ${var.fs_validated}}"
+  request_headers = local.headers
 }
 
-resource "restapi_object" "user_list_visibility" {
-  path           = local.traits_path
-  data           = "{\"team_directory_enabled\": ${var.user_list_visibility}}"
-  create_method  = "PATCH"
-  create_path    = local.traits_path
-  destroy_method = "GET"
-  destroy_path   = local.traits_path
-  read_method    = "GET"
-  read_path      = local.traits_path
-  update_method  = "PATCH"
-  update_path    = local.traits_path
-  object_id      = data.ibm_iam_account_settings.iam_account_settings.account_id
-  id_attribute   = data.ibm_iam_account_settings.iam_account_settings.account_id
-  force_new      = [var.user_list_visibility]
+data "http" "user_list_visibility" {
+  url             = local.traits_path
+  method          = "POST"
+  request_body    = "{\"team_directory_enabled\": ${var.user_list_visibility}}"
+  request_headers = local.headers
 }

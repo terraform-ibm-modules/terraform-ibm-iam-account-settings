@@ -6,9 +6,9 @@ terraform {
       source  = "IBM-Cloud/ibm"
       version = "1.89.0"
     }
-    restapi = {
-      source  = "Mastercard/restapi"
-      version = "1.18.2"
+    http = {
+      source  = "hashicorp/http"
+      version = "3.4.0"
     }
   }
 }
