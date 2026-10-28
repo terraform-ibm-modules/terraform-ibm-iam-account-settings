@@ -15,6 +15,13 @@ The settings are now applied with the `ibm_account_traits` resource from the IBM
 
 On the first apply after upgrading, the old `restapi_object` entries are dropped from state without calling their destroy (it was a no-op), and the new resource applies the same values. Nothing else changes in the account. A trait changed outside Terraform now shows as drift.
 
+Terraform still needs the `restapi` provider to drop the old entries from state, so upgrade in two steps:
+
+1. Bump the module version and run `terraform init -upgrade` and `terraform apply`. Keep your existing `restapi` provider block and the `ibm_iam_auth_token` data source in place for this apply. The plan shows the two `restapi_object` entries as "no longer managed" and one `ibm_account_traits` resource to create.
+2. Remove the `restapi` provider block, the `ibm_iam_auth_token` data source and the `restapi` entry in `required_providers` from your root module, then run `terraform init -upgrade` again. The next plan shows no changes.
+
+If you remove the `restapi` provider block before the first apply, the plan fails with "Provider registry.terraform.io/mastercard/restapi requires explicit configuration". Either put the block back for one apply, or drop the old entries by hand with `terraform state rm 'module.<name>.restapi_object.fs_validated'` and `terraform state rm 'module.<name>.restapi_object.user_list_visibility'` and apply.
+
 Note: the API used for these settings is experimental and currently unsupported.
 
 ### Usage
