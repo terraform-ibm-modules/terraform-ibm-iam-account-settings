@@ -6,19 +6,3 @@ resource "ibm_account_traits" "this" {
   fs_ready               = var.fs_validated
   team_directory_enabled = var.user_list_visibility
 }
-
-# Drop the old restapi objects from state without calling their destroy. Their
-# destroy was a no-op GET, so nothing in the account changes during the upgrade.
-removed {
-  from = restapi_object.fs_validated
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = restapi_object.user_list_visibility
-  lifecycle {
-    destroy = false
-  }
-}
