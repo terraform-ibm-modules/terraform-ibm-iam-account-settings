@@ -9,21 +9,6 @@ The submodule supports creating and updating settings that are applied with the 
 affected by the `destroy` command, the module preserves the most recent setting and doesn't change objects that are
 configured outside of Terraform's scope.
 
-### Upgrading from versions that used the restapi provider
-
-The settings are now applied with the `ibm_account_traits` resource from the IBM provider (`>= 2.9.0`), which calls the same Account Management API (`PATCH /v1/accounts/{account_id}/traits`). You no longer need to configure a `restapi` provider or an IAM token data source.
-
-On the first apply after upgrading, the old `restapi_object` entries are dropped from state without calling their destroy (it was a no-op), and the new resource applies the same values. Nothing else changes in the account. A trait changed outside Terraform now shows as drift.
-
-Terraform still needs the `restapi` provider to drop the old entries from state, so upgrade in two steps:
-
-1. Bump the module version and run `terraform init -upgrade` and `terraform apply`. Keep your existing `restapi` provider block and the `ibm_iam_auth_token` data source in place for this apply. The plan shows the two `restapi_object` entries as "no longer managed" and one `ibm_account_traits` resource to create.
-2. Remove the `restapi` provider block, the `ibm_iam_auth_token` data source and the `restapi` entry in `required_providers` from your root module, then run `terraform init -upgrade` again. The next plan shows no changes.
-
-If you remove the `restapi` provider block before the first apply, the plan fails with "Provider registry.terraform.io/mastercard/restapi requires explicit configuration". Either put the block back for one apply, or drop the old entries by hand with `terraform state rm 'module.<name>.restapi_object.fs_validated'` and `terraform state rm 'module.<name>.restapi_object.user_list_visibility'` and apply.
-
-Note: the API used for these settings is experimental and currently unsupported.
-
 ### Usage
 
 ```hcl
@@ -56,7 +41,7 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
-| [ibm_account_traits.this](https://registry.terraform.io/providers/IBM-Cloud/ibm/latest/docs/resources/account_traits) | resource |
+| [ibm_account_traits.update_traits](https://registry.terraform.io/providers/IBM-Cloud/ibm/latest/docs/resources/account_traits) | resource |
 
 ### Inputs
 
